@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 function formatDate(isoString) {
-  return new Date(isoString).toLocaleDateString('en-GB', {
+  return new Date(isoString).toLocaleDateString('ca-ES', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -12,11 +12,11 @@ function formatDate(isoString) {
 
 function exportCSV(pieces) {
   const headers = [
-    'Name', 'Date Saved',
-    'Materials (€)', 'Labor (€)', 'Kiln (€)', 'Packaging (€)', 'Overhead (€)', 'Total Cost (€)',
-    'Min Price (€)', 'Fair Price (€)', 'Market Price (€)', 'Luxury Price (€)',
-    'Labor Hours', 'Wheel Hours', 'Trimming Hours', 'Glazing Hours',
-    'Wet Weight (kg)', 'Fired Weight (kg)',
+    'Nom', 'Data Guardada',
+    'Materials (€)', 'Treball (€)', 'Forn (€)', 'Embalatge (€)', 'Despeses Generals (€)', 'Cost Total (€)',
+    'Preu Mínim (€)', 'Preu Just (€)', 'Preu Mercat (€)', 'Preu Luxe (€)',
+    'Hores de Treball', 'Hores de Torn', 'Hores de Refinat', 'Hores d\'Esmaltat',
+    'Pes Fresc (kg)', 'Pes Cuit (kg)',
   ];
 
   const rows = pieces.map(p => [
@@ -45,7 +45,7 @@ function exportCSV(pieces) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `pottery-pieces-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `peces-ceramica-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -108,8 +108,8 @@ function PieceRow({ piece, onDelete }) {
           <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>{formatDate(piece.savedAt)}</div>
         </div>
         <ColStat label="Cost" value={`€${result.breakdown.totalCost.toFixed(2)}`} color="#8b5cf6" />
-        <ColStat label="Fair price" value={`€${result.prices.fairPrice.toFixed(2)}`} color="#10b981" />
-        <ColStat label="Labor" value={`${result.laborHours}h`} color="#555" />
+        <ColStat label="Preu just" value={`€${result.prices.fairPrice.toFixed(2)}`} color="#10b981" />
+        <ColStat label="Treball" value={`${result.laborHours}h`} color="#555" />
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ fontSize: '12px', color: '#9ca3af' }}>{expanded ? '▲' : '▼'}</span>
           <button
@@ -125,7 +125,7 @@ function PieceRow({ piece, onDelete }) {
               fontWeight: '600',
             }}
           >
-            Delete
+            Eliminar
           </button>
         </div>
       </div>
@@ -141,17 +141,17 @@ function PieceRow({ piece, onDelete }) {
           fontSize: '13px',
         }}>
           <Detail label="Materials" value={`€${result.breakdown.materials.toFixed(2)}`} />
-          <Detail label="Labor" value={`€${result.breakdown.labor.toFixed(2)}`} />
-          <Detail label="Kiln" value={`€${result.breakdown.kiln.toFixed(2)}`} />
-          <Detail label="Packaging" value={`€${result.breakdown.packaging.toFixed(2)}`} />
-          <Detail label="Overhead" value={`€${result.breakdown.overhead.toFixed(2)}`} />
-          <Detail label="Wet weight" value={`${result.weights.wetWeight} kg`} />
-          <Detail label="Fired weight" value={`${result.weights.firedWeight} kg`} />
-          <Detail label="Wheel time" value={`${piece.inputs.wheelHours}h`} />
-          <Detail label="Trimming time" value={`${piece.inputs.trimmingHours}h`} />
-          <Detail label="Glazing time" value={`${piece.inputs.glazingHours}h`} />
-          <Detail label="Minimum price" value={`€${result.prices.minimumPrice.toFixed(2)}`} />
-          <Detail label="Market price" value={`€${result.prices.marketPrice.toFixed(2)}`} />
+          <Detail label="Treball" value={`€${result.breakdown.labor.toFixed(2)}`} />
+          <Detail label="Forn" value={`€${result.breakdown.kiln.toFixed(2)}`} />
+          <Detail label="Embalatge" value={`€${result.breakdown.packaging.toFixed(2)}`} />
+          <Detail label="Despeses generals" value={`€${result.breakdown.overhead.toFixed(2)}`} />
+          <Detail label="Pes fresc" value={`${result.weights.wetWeight} kg`} />
+          <Detail label="Pes cuit" value={`${result.weights.firedWeight} kg`} />
+          <Detail label="Temps de torn" value={`${piece.inputs.wheelHours}h`} />
+          <Detail label="Temps de refinat" value={`${piece.inputs.trimmingHours}h`} />
+          <Detail label="Temps d'esmaltat" value={`${piece.inputs.glazingHours}h`} />
+          <Detail label="Preu mínim" value={`€${result.prices.minimumPrice.toFixed(2)}`} />
+          <Detail label="Preu de mercat" value={`€${result.prices.marketPrice.toFixed(2)}`} />
         </div>
       )}
     </div>
@@ -182,7 +182,7 @@ function AnalyticsView({ pieces }) {
   if (groups.length === 0) {
     return (
       <div style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af', fontSize: '14px' }}>
-        Save multiple pieces with the same name to see analytics.
+        Guarda diverses peces amb el mateix nom per veure l'analítica.
       </div>
     );
   }
@@ -206,21 +206,21 @@ function AnalyticsView({ pieces }) {
   return (
     <div>
       <p style={{ fontSize: '13px', color: '#9ca3af', margin: '0 0 1rem' }}>
-        Averages grouped by piece name across all saved entries.
+        Mitjanes agrupades per nom de peça de totes les entrades guardades.
       </p>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
           <thead>
             <tr style={{ background: '#f9fafb' }}>
-              <th style={thStyle}>Piece type</th>
+              <th style={thStyle}>Tipus de peça</th>
               <th style={{ ...thStyle, textAlign: 'center' }}>#</th>
-              <th style={{ ...thStyle, textAlign: 'right' }}>Avg cost</th>
-              <th style={{ ...thStyle, textAlign: 'right' }}>Avg fair price</th>
-              <th style={{ ...thStyle, textAlign: 'right' }}>Avg margin</th>
-              <th style={{ ...thStyle, textAlign: 'right' }}>Avg labor</th>
-              <th style={{ ...thStyle, textAlign: 'right' }}>Wheel</th>
-              <th style={{ ...thStyle, textAlign: 'right' }}>Trimming</th>
-              <th style={{ ...thStyle, textAlign: 'right' }}>Glazing</th>
+              <th style={{ ...thStyle, textAlign: 'right' }}>Cost mitjà</th>
+              <th style={{ ...thStyle, textAlign: 'right' }}>Preu just mitjà</th>
+              <th style={{ ...thStyle, textAlign: 'right' }}>Marge mitjà</th>
+              <th style={{ ...thStyle, textAlign: 'right' }}>Treball mitjà</th>
+              <th style={{ ...thStyle, textAlign: 'right' }}>Torn</th>
+              <th style={{ ...thStyle, textAlign: 'right' }}>Refinat</th>
+              <th style={{ ...thStyle, textAlign: 'right' }}>Esmaltat</th>
             </tr>
           </thead>
           <tbody>
@@ -276,7 +276,6 @@ function SavedPieces({ pieces, onDelete }) {
 
   return (
     <div style={sectionStyle}>
-      {/* Header */}
       <div
         style={{
           display: 'flex',
@@ -290,7 +289,7 @@ function SavedPieces({ pieces, onDelete }) {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700', color: '#333' }}>
-            💾 Saved Pieces
+            💾 Peces Guardades
           </h2>
           {pieces.length > 0 && (
             <span style={{
@@ -302,18 +301,17 @@ function SavedPieces({ pieces, onDelete }) {
             </span>
           )}
         </div>
-        <span style={{ color: '#9ca3af', fontSize: '14px' }}>{collapsed ? '▼ Show' : '▲ Hide'}</span>
+        <span style={{ color: '#9ca3af', fontSize: '14px' }}>{collapsed ? '▼ Mostrar' : '▲ Amagar'}</span>
       </div>
 
       {!collapsed && (
         <div style={{ padding: '0 1.5rem 1.5rem' }}>
           {pieces.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '2rem', color: '#9ca3af', fontSize: '14px' }}>
-              No pieces saved yet. Calculate a piece and click "Save Piece" to start tracking.
+              Encara no hi ha peces guardades. Calcula una peça i fes clic a "Guardar Peça" per començar.
             </div>
           ) : (
             <>
-              {/* Tabs + Export */}
               <div style={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -323,10 +321,10 @@ function SavedPieces({ pieces, onDelete }) {
               }}>
                 <div style={{ display: 'flex' }}>
                   <button style={tabStyle(activeTab === 'pieces')} onClick={(e) => { e.stopPropagation(); setActiveTab('pieces'); }}>
-                    Pieces
+                    Peces
                   </button>
                   <button style={tabStyle(activeTab === 'analytics')} onClick={(e) => { e.stopPropagation(); setActiveTab('analytics'); }}>
-                    Analytics
+                    Analítica
                   </button>
                 </div>
                 <button
@@ -342,13 +340,12 @@ function SavedPieces({ pieces, onDelete }) {
                     cursor: 'pointer',
                   }}
                 >
-                  ↓ Export CSV
+                  ↓ Exportar CSV
                 </button>
               </div>
 
               {activeTab === 'pieces' && (
                 <>
-                  {/* Stats summary */}
                   <div style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
@@ -358,10 +355,10 @@ function SavedPieces({ pieces, onDelete }) {
                     background: '#f9fafb',
                     borderRadius: '8px',
                   }}>
-                    <StatCard label="Total pieces" value={pieces.length} />
-                    <StatCard label="Avg total cost" value={`€${(pieces.reduce((s, p) => s + p.result.breakdown.totalCost, 0) / pieces.length).toFixed(2)}`} />
-                    <StatCard label="Avg fair price" value={`€${(pieces.reduce((s, p) => s + p.result.prices.fairPrice, 0) / pieces.length).toFixed(2)}`} />
-                    <StatCard label="Avg labor" value={`${(pieces.reduce((s, p) => s + p.result.laborHours, 0) / pieces.length).toFixed(2)}h`} />
+                    <StatCard label="Total de peces" value={pieces.length} />
+                    <StatCard label="Cost total mitjà" value={`€${(pieces.reduce((s, p) => s + p.result.breakdown.totalCost, 0) / pieces.length).toFixed(2)}`} />
+                    <StatCard label="Preu just mitjà" value={`€${(pieces.reduce((s, p) => s + p.result.prices.fairPrice, 0) / pieces.length).toFixed(2)}`} />
+                    <StatCard label="Treball mitjà" value={`${(pieces.reduce((s, p) => s + p.result.laborHours, 0) / pieces.length).toFixed(2)}h`} />
                   </div>
 
                   {pieces.map(piece => (

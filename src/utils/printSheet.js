@@ -1,23 +1,23 @@
 export function printPriceSheet(pieceName, result) {
-  const name = pieceName?.trim() || 'Unnamed Piece';
+  const name = pieceName?.trim() || 'Peça sense nom';
   const { breakdown, prices, weights, shipping } = result;
-  const date = new Date().toLocaleDateString('en-GB', {
+  const date = new Date().toLocaleDateString('ca-ES', {
     day: 'numeric', month: 'long', year: 'numeric',
   });
 
   const costRows = [
     ['Materials', breakdown.materials],
-    ['Labor', breakdown.labor],
-    ['Kiln / Energy', breakdown.kiln],
-    ['Packaging', breakdown.packaging],
-    ['Overhead', breakdown.overhead],
+    ['Treball', breakdown.labor],
+    ['Forn / Energia', breakdown.kiln],
+    ['Embalatge', breakdown.packaging],
+    ['Despeses Generals', breakdown.overhead],
   ].filter(([, v]) => v > 0);
 
   const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="ca">
 <head>
   <meta charset="UTF-8">
-  <title>Price Sheet – ${name}</title>
+  <title>Full de Preus – ${name}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -73,79 +73,79 @@ export function printPriceSheet(pieceName, result) {
   </style>
 </head>
 <body>
-  <h1>Pottery Price Sheet</h1>
+  <h1>Full de Preus de Ceràmica</h1>
   <h2>${escapeHtml(name)}</h2>
-  <div class="date">Generated ${date}</div>
+  <div class="date">Generat el ${date}</div>
 
   <div class="section">
-    <div class="section-title">Production Costs</div>
+    <div class="section-title">Costos de Producció</div>
     <table>
       <tbody>
         ${costRows.map(([label, val]) => `
           <tr><td>${label}</td><td>€${val.toFixed(2)}</td></tr>
         `).join('')}
-        <tr class="total-row"><td>Total Cost</td><td>€${breakdown.totalCost.toFixed(2)}</td></tr>
+        <tr class="total-row"><td>Cost Total</td><td>€${breakdown.totalCost.toFixed(2)}</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="section">
-    <div class="section-title">Pricing Tiers</div>
+    <div class="section-title">Nivells de Preu</div>
     <div class="prices-grid">
       <div class="price-card">
-        <div class="price-label">Minimum</div>
-        <div class="price-desc">Break-even · 0% margin</div>
+        <div class="price-label">Mínim</div>
+        <div class="price-desc">Punt d'equilibri · 0% marge</div>
         <div class="price-value">€${prices.minimumPrice.toFixed(2)}</div>
       </div>
       <div class="price-card recommended">
-        <div class="recommended-badge">Recommended</div>
-        <div class="price-label">Fair Artisan</div>
-        <div class="price-desc">40% profit margin</div>
+        <div class="recommended-badge">Recomanat</div>
+        <div class="price-label">Just d'Artesà</div>
+        <div class="price-desc">40% marge de benefici</div>
         <div class="price-value">€${prices.fairPrice.toFixed(2)}</div>
       </div>
       <div class="price-card">
-        <div class="price-label">Market</div>
-        <div class="price-desc">70% profit margin</div>
+        <div class="price-label">Mercat</div>
+        <div class="price-desc">70% marge de benefici</div>
         <div class="price-value">€${prices.marketPrice.toFixed(2)}</div>
       </div>
       <div class="price-card">
-        <div class="price-label">Luxury</div>
-        <div class="price-desc">150% profit margin</div>
+        <div class="price-label">Luxe</div>
+        <div class="price-desc">150% marge de benefici</div>
         <div class="price-value">€${prices.luxuryPrice.toFixed(2)}</div>
       </div>
     </div>
   </div>
 
   <div class="section">
-    <div class="section-title">Weight</div>
+    <div class="section-title">Pes</div>
     <div class="weights-row">
       <div class="weight-item">
-        <div class="weight-label">Wet clay</div>
+        <div class="weight-label">Argila fresca</div>
         <div>${weights.wetWeight} kg</div>
       </div>
       <div class="weight-item">
-        <div class="weight-label">After firing</div>
+        <div class="weight-label">Després de la cocció</div>
         <div>${weights.firedWeight} kg</div>
       </div>
       <div class="weight-item">
-        <div class="weight-label">Packaged</div>
+        <div class="weight-label">Embalat</div>
         <div>${weights.packagedWeight} kg</div>
       </div>
     </div>
   </div>
 
   <div class="section">
-    <div class="section-title">Shipping Costs (added to selling price)</div>
+    <div class="section-title">Costos d'Enviament (afegits al preu de venda)</div>
     <table class="shipping-table">
       <tbody>
-        <tr><td>🇪🇸 Spain (2–3 days)</td><td>€${shipping.spain.toFixed(2)}</td></tr>
-        <tr><td>🇪🇺 European Union (5–7 days)</td><td>€${shipping.eu.toFixed(2)}</td></tr>
-        <tr><td>🌍 International (10–14 days)</td><td>€${shipping.international.toFixed(2)}</td></tr>
+        <tr><td>🇪🇸 Espanya (2-3 dies)</td><td>€${shipping.spain.toFixed(2)}</td></tr>
+        <tr><td>🇪🇺 Unió Europea (5-7 dies)</td><td>€${shipping.eu.toFixed(2)}</td></tr>
+        <tr><td>🌍 Internacional (10-14 dies)</td><td>€${shipping.international.toFixed(2)}</td></tr>
       </tbody>
     </table>
   </div>
 
-  <div class="footer">Priced with Pottery Calculator · ${date}</div>
+  <div class="footer">Calculat amb Calculadora de Ceràmica · ${date}</div>
 
   <script>window.onload = () => { window.print(); }<\/script>
 </body>

@@ -64,8 +64,8 @@ export function calculateKilnCost(kilnKwh, electricityRate, piecesPerFiring) {
  * Calculate packaging costs
  * Sum of all packaging materials
  */
-export function calculatePackagingCost(tissue, bubbleWrap, box, stickers) {
-  const total = tissue + bubbleWrap + box + stickers;
+export function calculatePackagingCost(tissue, bubbleWrap, bag, box, stickers) {
+  const total = tissue + bubbleWrap + bag + box + stickers;
   return parseFloat(total.toFixed(2));
 }
 
@@ -174,6 +174,7 @@ export function calculatePiecePrice(inputs) {
   const packagingCost = calculatePackagingCost(
     inputs.tissue,
     inputs.bubbleWrap,
+    inputs.bag ?? 0,
     inputs.box,
     inputs.stickers
   );
@@ -198,18 +199,28 @@ export function calculatePiecePrice(inputs) {
   
   // 7. Recommended prices
   const prices = calculateRecommendedPrices(totalCost);
-  
-  // 8. Weight calculations
+
+  // 8. VAT-inclusive prices
+  const vatRate = inputs.vatRate ?? 21;
+  const vatMultiplier = 1 + vatRate / 100;
+  const pricesWithVat = {
+    minimumPrice: parseFloat((prices.minimumPrice * vatMultiplier).toFixed(2)),
+    fairPrice: parseFloat((prices.fairPrice * vatMultiplier).toFixed(2)),
+    marketPrice: parseFloat((prices.marketPrice * vatMultiplier).toFixed(2)),
+    luxuryPrice: parseFloat((prices.luxuryPrice * vatMultiplier).toFixed(2)),
+  };
+
+  // 9. Weight calculations
   const firedWeight = calculateFiredWeight(inputs.wetWeightKg);
   const packagedWeight = firedWeight + 0.20;  // ~200g packaging material
-  
-  // 9. Shipping costs
+
+  // 10. Shipping costs
   const shippingCosts = {
     spain: calculateShippingCost(packagedWeight, 'spain'),
     eu: calculateShippingCost(packagedWeight, 'eu'),
     international: calculateShippingCost(packagedWeight, 'international')
   };
-  
+
   return {
     breakdown: {
       materials: materials.total,
@@ -220,6 +231,8 @@ export function calculatePiecePrice(inputs) {
       totalCost
     },
     prices,
+    pricesWithVat,
+    vatRate,
     weights: {
       wetWeight: inputs.wetWeightKg,
       firedWeight: parseFloat(firedWeight.toFixed(2)),

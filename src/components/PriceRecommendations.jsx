@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { printPriceSheet } from '../utils/printSheet';
 
-function PriceRecommendations({ result, pieceName }) {
-  const [selectedTier, setSelectedTier] = useState('fairPrice');
+function PriceRecommendations({ result }) {
+  const [selectedKey, setSelectedKey] = useState('fira');
 
   if (!result) {
     return (
@@ -14,52 +13,68 @@ function PriceRecommendations({ result, pieceName }) {
         textAlign: 'center',
         color: '#999'
       }}>
-        <p>💡 Enter piece details to see price recommendations</p>
+        <p>💡 Introdueix els detalls de la peça per veure les recomanacions de preu</p>
       </div>
     );
   }
 
-  const { prices, breakdown } = result;
+  const { breakdown, vatRate } = result;
+  const cost = breakdown.totalCost;
+  const vatMult = 1 + vatRate / 100;
 
-  const priceTiers = [
+  const tiers = [
     {
-      key: 'minimumPrice',
-      label: 'Minimum',
-      description: 'Break-even (0% margin)',
-      price: prices.minimumPrice,
+      key: 'costBase',
+      label: 'Cost base',
+      description: 'Sense marge',
+      subtext: 'Només per referència',
+      priceExVat: cost,
+      priceIncVat: parseFloat((cost * vatMult).toFixed(2)),
+      showIncVat: false,
       color: '#9ca3af',
-      bgColor: '#f3f4f6',
-      icon: '⚪'
+      bgColor: '#f9fafb',
+      icon: '⚪',
     },
     {
-      key: 'fairPrice',
-      label: 'Fair Artisan',
-      description: '40% profit margin',
-      price: prices.fairPrice,
+      key: 'majorista',
+      label: 'Preu majorista',
+      description: 'Venda a botigues',
+      subtext: `+€${(cost * 0.5).toFixed(2)} benefici (50%)`,
+      priceExVat: parseFloat((cost * 1.5).toFixed(2)),
+      priceIncVat: parseFloat((cost * 1.5 * vatMult).toFixed(2)),
+      showIncVat: false,
+      color: '#3b82f6',
+      bgColor: '#eff6ff',
+      icon: '🏪',
+    },
+    {
+      key: 'fira',
+      label: 'PVP fira artesana',
+      description: 'Venda directa',
+      subtext: `+€${cost.toFixed(2)} benefici (100%)`,
+      priceExVat: parseFloat((cost * 2).toFixed(2)),
+      priceIncVat: parseFloat((cost * 2 * vatMult).toFixed(2)),
+      showIncVat: false,
       color: '#10b981',
       bgColor: '#d1fae5',
-      icon: '✅',
-      recommended: true
+      icon: '🏺',
+      recommended: true,
     },
     {
-      key: 'marketPrice',
-      label: 'Market',
-      description: '70% profit margin',
-      price: prices.marketPrice,
-      color: '#f59e0b',
-      bgColor: '#fef3c7',
-      icon: '💰'
-    },
-    {
-      key: 'luxuryPrice',
-      label: 'Luxury',
-      description: '150% profit margin',
-      price: prices.luxuryPrice,
+      key: 'botiga',
+      label: 'PVP botiga',
+      description: 'IVA inclòs',
+      subtext: `+€${(cost * 1.5).toFixed(2)} benefici (150%)`,
+      priceExVat: parseFloat((cost * 2.5).toFixed(2)),
+      priceIncVat: parseFloat((cost * 2.5 * vatMult).toFixed(2)),
+      showIncVat: true,
       color: '#8b5cf6',
       bgColor: '#ede9fe',
-      icon: '⭐'
-    }
+      icon: '🏬',
+    },
   ];
+
+  const selected = tiers.find(t => t.key === selectedKey);
 
   return (
     <div style={{
@@ -68,57 +83,22 @@ function PriceRecommendations({ result, pieceName }) {
       borderRadius: '8px',
       boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
     }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-        <h2 style={{
-          fontSize: '1.5rem',
-          fontWeight: '600',
-          color: '#333',
-          margin: 0,
-        }}>
-          💶 Price Recommendations
-        </h2>
-        <button
-          onClick={() => printPriceSheet(pieceName, result)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            padding: '0.4rem 0.875rem',
-            background: 'white',
-            color: '#374151',
-            border: '1px solid #d1d5db',
-            borderRadius: '6px',
-            fontSize: '13px',
-            fontWeight: '600',
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          🖨️ Print sheet
-        </button>
-      </div>
-      <p style={{
-        fontSize: '14px',
-        color: '#666',
-        marginBottom: '1.5rem'
-      }}>
-        Click a tier to select your pricing strategy
+      <h2 style={{ fontSize: '1.5rem', fontWeight: '600', marginBottom: '0.5rem', color: '#333' }}>
+        💶 Recomanació de preus
+      </h2>
+      <p style={{ fontSize: '14px', color: '#666', marginBottom: '1.5rem' }}>
+        Preus per canal de venda · Fes clic per seleccionar
       </p>
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-        gap: '1rem'
-      }}>
-        {priceTiers.map((tier) => {
-          const isSelected = selectedTier === tier.key;
-          const profit = tier.price - breakdown.totalCost;
-          const margin = ((profit / breakdown.totalCost) * 100).toFixed(0);
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.875rem' }}>
+        {tiers.map((tier) => {
+          const isSelected = selectedKey === tier.key;
+          const displayPrice = tier.showIncVat ? tier.priceIncVat : tier.priceExVat;
 
           return (
             <div
               key={tier.key}
-              onClick={() => setSelectedTier(tier.key)}
+              onClick={() => setSelectedKey(tier.key)}
               style={{
                 padding: '1rem',
                 borderRadius: '8px',
@@ -128,7 +108,7 @@ function PriceRecommendations({ result, pieceName }) {
                 transition: 'all 0.2s ease',
                 position: 'relative',
                 transform: isSelected ? 'scale(1.02)' : 'scale(1)',
-                boxShadow: isSelected ? '0 4px 12px rgba(0,0,0,0.15)' : 'none'
+                boxShadow: isSelected ? '0 4px 12px rgba(0,0,0,0.12)' : 'none',
               }}
             >
               {tier.recommended && (
@@ -140,50 +120,40 @@ function PriceRecommendations({ result, pieceName }) {
                   color: 'white',
                   padding: '2px 8px',
                   borderRadius: '12px',
-                  fontSize: '11px',
-                  fontWeight: '600'
+                  fontSize: '10px',
+                  fontWeight: '600',
+                  letterSpacing: '0.03em',
                 }}>
-                  RECOMMENDED
+                  Recomanat
                 </div>
               )}
 
-              <div style={{ fontSize: '24px', marginBottom: '0.5rem' }}>
-                {tier.icon}
-              </div>
+              <div style={{ fontSize: '20px', marginBottom: '0.375rem' }}>{tier.icon}</div>
 
-              <div style={{ 
-                fontSize: '16px', 
-                fontWeight: '600',
-                color: tier.color,
-                marginBottom: '0.25rem'
-              }}>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: tier.color, marginBottom: '2px' }}>
                 {tier.label}
               </div>
 
-              <div style={{ 
-                fontSize: '12px',
-                color: '#666',
-                marginBottom: '0.75rem'
-              }}>
+              <div style={{ fontSize: '11px', color: '#6b7280', marginBottom: '0.625rem' }}>
                 {tier.description}
               </div>
 
-              <div style={{ 
-                fontSize: '22px',
-                fontWeight: '700',
-                color: tier.color
-              }}>
-                €{tier.price.toFixed(2)}
+              <div style={{ fontSize: '20px', fontWeight: '700', color: tier.color }}>
+                €{displayPrice.toFixed(2)}
               </div>
 
-              {tier.key !== 'minimumPrice' && (
-                <div style={{ 
-                  fontSize: '12px',
-                  color: '#10b981',
-                  marginTop: '0.5rem',
-                  fontWeight: '600'
-                }}>
-                  +€{profit.toFixed(2)} profit ({margin}%)
+              <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '3px' }}>
+                {tier.key === 'costBase'
+                  ? 'Sense marge de benefici'
+                  : tier.showIncVat
+                    ? `€${tier.priceExVat.toFixed(2)} sense IVA`
+                    : `€${tier.priceIncVat.toFixed(2)} amb IVA (${vatRate}%)`
+                }
+              </div>
+
+              {tier.key !== 'costBase' && (
+                <div style={{ fontSize: '11px', color: '#10b981', marginTop: '4px', fontWeight: '600' }}>
+                  {tier.subtext}
                 </div>
               )}
             </div>
@@ -191,19 +161,34 @@ function PriceRecommendations({ result, pieceName }) {
         })}
       </div>
 
-      {/* Selected tier summary */}
+      {/* Summary bar */}
       <div style={{
-        marginTop: '1.5rem',
-        padding: '1rem',
+        marginTop: '1.25rem',
+        padding: '1rem 1.25rem',
         background: '#f0fdf4',
-        borderRadius: '6px',
-        border: '1px solid #86efac'
+        borderRadius: '8px',
+        border: '1px solid #86efac',
       }}>
-        <div style={{ fontSize: '14px', color: '#166534', fontWeight: '600' }}>
-          Selected: {priceTiers.find(t => t.key === selectedTier)?.label}
+        <div style={{ fontSize: '13px', color: '#166534', fontWeight: '600', marginBottom: '0.5rem' }}>
+          Seleccionat: {selected?.label}
         </div>
-        <div style={{ fontSize: '20px', color: '#16a34a', fontWeight: '700', marginTop: '0.5rem' }}>
-          €{priceTiers.find(t => t.key === selectedTier)?.price.toFixed(2)}
+        <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'baseline' }}>
+          <div>
+            <span style={{ fontSize: '20px', color: '#16a34a', fontWeight: '700' }}>
+              €{selected?.priceExVat.toFixed(2)}
+            </span>
+            <span style={{ fontSize: '12px', color: '#4b5563', marginLeft: '4px' }}>sense IVA</span>
+          </div>
+          {vatRate > 0 && (
+            <div>
+              <span style={{ fontSize: '16px', color: '#4b5563', fontWeight: '600' }}>
+                €{selected?.priceIncVat.toFixed(2)}
+              </span>
+              <span style={{ fontSize: '12px', color: '#6b7280', marginLeft: '4px' }}>
+                amb IVA ({vatRate}%)
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>
