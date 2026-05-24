@@ -21,7 +21,7 @@ export function printPriceSheet(pieceName, result) {
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: Georgia, 'Times New Roman', serif;
+      font-family: Lora, Georgia, 'Times New Roman', serif;
       color: #1a1a1a;
       background: white;
       padding: 40px;

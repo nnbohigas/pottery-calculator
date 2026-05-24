@@ -9,9 +9,11 @@ html {
 }
 
 body {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) fixed;
+  background: linear-gradient(135deg, #FAF8F5 0%, #F5EEE4 60%, #EFE5D6 100%) fixed;
+  color: #2B2A28;
+  line-height: 1.6;
 }
 
 #root {

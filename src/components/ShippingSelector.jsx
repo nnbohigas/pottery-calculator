@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LocationCurrent, Flag, Earth } from '@carbon/icons-react';
 
 function ShippingSelector({ result }) {
   const [selectedZone, setSelectedZone] = useState('spain');
@@ -6,14 +7,11 @@ function ShippingSelector({ result }) {
   if (!result) {
     return (
       <div style={{
-        background: 'white',
-        padding: '2rem',
-        borderRadius: '8px',
-        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-        textAlign: 'center',
-        color: '#999'
+        background: 'white', padding: '1.5rem', borderRadius: '12px',
+        border: '1px solid #EDE8DF', boxShadow: '0 1px 3px rgba(43,42,40,0.06)',
+        textAlign: 'center', color: '#6B6763', fontSize: '14px',
       }}>
-        <p>💡 Introdueix els detalls per veure les opcions d'enviament</p>
+        <p>Introdueix els detalls per veure les opcions d'enviament</p>
       </div>
     );
   }
@@ -22,9 +20,9 @@ function ShippingSelector({ result }) {
   const basePrice = prices.fairPrice;
 
   const zones = [
-    { key: 'spain',         label: 'Local',         icon: '📍', cost: shipping.spain,         delivery: 'Barcelona / Catalunya' },
-    { key: 'eu',            label: 'Nacional',      icon: '🇪🇸', cost: shipping.eu,            delivery: 'Resta d\'Espanya' },
-    { key: 'international', label: 'Internacional', icon: '🌍', cost: shipping.international, delivery: 'Fora d\'Espanya' },
+    { key: 'spain',         label: 'Local',         icon: <LocationCurrent size={18} />, cost: shipping.spain,         delivery: 'Barcelona / Catalunya' },
+    { key: 'eu',            label: 'Nacional',       icon: <Flag size={18} />,            cost: shipping.eu,            delivery: 'Resta d\'Espanya' },
+    { key: 'international', label: 'Internacional',  icon: <Earth size={18} />,           cost: shipping.international, delivery: 'Fora d\'Espanya' },
   ];
 
   const selected = zones.find(z => z.key === selectedZone);
@@ -32,16 +30,18 @@ function ShippingSelector({ result }) {
 
   return (
     <div style={{
-      background: 'white',
-      padding: '2rem',
-      borderRadius: '8px',
-      boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+      background: 'white', padding: '1.5rem', borderRadius: '12px',
+      border: '1px solid #EDE8DF', boxShadow: '0 1px 3px rgba(43,42,40,0.06)',
     }}>
-      <h2 style={{ fontSize: '1.5rem', fontWeight: '600', marginBottom: '0.5rem', color: '#333' }}>
-        📦 Enviament
+      <h2 style={{
+        fontFamily: 'Lora, Georgia, serif',
+        fontSize: '1.2rem', fontWeight: '400',
+        marginBottom: '0.375rem', color: '#2B2A28', lineHeight: 1.3,
+      }}>
+        Enviament
       </h2>
-      <p style={{ fontSize: '14px', color: '#666', marginBottom: '1.25rem' }}>
-        Pes embalat: <strong>{weights.packagedWeight} kg</strong>
+      <p style={{ fontSize: '13px', color: '#6B6763', marginBottom: '1.25rem' }}>
+        Pes embalat: <strong style={{ color: '#2B2A28' }}>{weights.packagedWeight} kg</strong>
       </p>
 
       {/* Tab bar */}
@@ -49,8 +49,8 @@ function ShippingSelector({ result }) {
         display: 'flex',
         borderRadius: '8px',
         overflow: 'hidden',
-        border: '1px solid #e5e7eb',
-        marginBottom: '1.25rem',
+        border: '1px solid #EDE8DF',
+        marginBottom: '1rem',
       }}>
         {zones.map((zone, i) => {
           const isSelected = selectedZone === zone.key;
@@ -62,20 +62,19 @@ function ShippingSelector({ result }) {
                 flex: 1,
                 padding: '0.625rem 0.5rem',
                 border: 'none',
-                borderLeft: i > 0 ? '1px solid #e5e7eb' : 'none',
-                background: isSelected ? '#8b5cf6' : 'white',
-                color: isSelected ? 'white' : '#4b5563',
+                borderLeft: i > 0 ? '1px solid #EBE7DD' : 'none',
+                background: isSelected ? '#D96C2A' : 'white',
+                color: isSelected ? 'white' : '#6B6763',
                 cursor: 'pointer',
-                fontSize: '13px',
+                fontSize: '12px',
                 fontWeight: isSelected ? '600' : '400',
-                transition: 'background 0.15s, color 0.15s',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '2px',
+                transition: 'background 0.2s, color 0.2s',
+                display: 'flex', flexDirection: 'column',
+                alignItems: 'center', gap: '2px',
+                fontFamily: "'Inter', system-ui, sans-serif",
               }}
             >
-              <span style={{ fontSize: '16px' }}>{zone.icon}</span>
+              <span style={{ display: 'inline-flex' }}>{zone.icon}</span>
               <span>{zone.label}</span>
             </button>
           );
@@ -84,68 +83,52 @@ function ShippingSelector({ result }) {
 
       {/* Selected zone detail */}
       <div style={{
-        padding: '1rem',
-        background: '#faf5ff',
-        borderRadius: '8px',
-        border: '1px solid #e9d5ff',
+        padding: '0.875rem 1rem',
+        background: '#FEF0E7', borderRadius: '8px',
+        border: '1px solid #F5D0B5',
         marginBottom: '1rem',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
       }}>
         <div>
-          <div style={{ fontSize: '13px', color: '#7c3aed', fontWeight: '600' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#D96C2A', fontWeight: '600' }}>
             {selected.icon} {selected.label}
           </div>
-          <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>
-            Entrega estimada: {selected.delivery}
+          <div style={{ fontSize: '12px', color: '#7A7470', marginTop: '2px' }}>
+            {selected.delivery}
           </div>
         </div>
-        <div style={{ fontSize: '24px', fontWeight: '700', color: '#8b5cf6' }}>
+        <div style={{ fontSize: '22px', fontWeight: '700', color: '#D96C2A' }}>
           +€{selected.cost.toFixed(2)}
         </div>
       </div>
 
       {/* Final price summary */}
       <div style={{
-        padding: '1.25rem',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        borderRadius: '8px',
-        color: 'white',
+        padding: '1.125rem',
+        background: '#2B2A28',
+        borderRadius: '10px', color: 'white',
       }}>
-        <div style={{ fontSize: '13px', opacity: 0.85, marginBottom: '0.75rem' }}>
-          Preu de venda final ({selected.label})
+        <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.6)', marginBottom: '0.75rem' }}>
+          Preu de venda final · {selected.label}
         </div>
         <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '0.5rem',
+          display: 'flex', justifyContent: 'space-between',
+          alignItems: 'center', gap: '0.5rem',
         }}>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '11px', opacity: 0.75 }}>Preu base</div>
-            <div style={{ fontSize: '16px', fontWeight: '600' }}>€{basePrice.toFixed(2)}</div>
+            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>Preu base</div>
+            <div style={{ fontSize: '15px', fontWeight: '600' }}>€{basePrice.toFixed(2)}</div>
           </div>
-          <div style={{ fontSize: '18px', opacity: 0.7 }}>+</div>
+          <div style={{ fontSize: '16px', color: 'rgba(255,255,255,0.4)' }}>+</div>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '11px', opacity: 0.75 }}>Enviament</div>
-            <div style={{ fontSize: '16px', fontWeight: '600' }}>€{selected.cost.toFixed(2)}</div>
+            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>Enviament</div>
+            <div style={{ fontSize: '15px', fontWeight: '600' }}>€{selected.cost.toFixed(2)}</div>
           </div>
-          <div style={{ fontSize: '18px', opacity: 0.7 }}>=</div>
+          <div style={{ fontSize: '16px', color: 'rgba(255,255,255,0.4)' }}>=</div>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '11px', opacity: 0.75 }}>Total</div>
-            <div style={{ fontSize: '22px', fontWeight: '700' }}>€{finalPrice.toFixed(2)}</div>
+            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>Total client</div>
+            <div style={{ fontSize: '22px', fontWeight: '700', color: '#C8D4B8' }}>€{finalPrice.toFixed(2)}</div>
           </div>
-        </div>
-        <div style={{
-          fontSize: '11px',
-          opacity: 0.75,
-          textAlign: 'center',
-          marginTop: '0.75rem',
-          paddingTop: '0.75rem',
-          borderTop: '1px solid rgba(255,255,255,0.25)',
-        }}>
-          💡 Aquest és el preu que paga el teu client
         </div>
       </div>
     </div>

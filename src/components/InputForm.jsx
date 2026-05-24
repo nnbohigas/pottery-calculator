@@ -1,35 +1,54 @@
 import { useState } from 'react';
+import {
+  Information, ChevronDown, Save,
+  Dashboard, Cube, Time, Fire, Package, Analytics, ChartLine, Receipt,
+} from '@carbon/icons-react';
 import { getTimeSuggestions } from '../utils/storage';
-import { loadSettings, saveSettings } from '../utils/settings';
+import { loadSettings } from '../utils/settings';
 import { BASE_DEFAULTS, getInitialFormData } from '../utils/formDefaults';
+
+// ── Design tokens ─────────────────────────────────────────────────────────
+const C = {
+  text: '#2B2A28',
+  textSub: '#7A7470',
+  accent: '#D96C2A',
+  accentHover: '#C45C1E',
+  accentLight: '#FCEADB',
+  border: '#EDE8DF',
+  inputBorder: '#E8E2D8',
+  bg: '#FAF8F5',
+  cardBg: '#FFFFFF',
+  shadow: '0 1px 3px rgba(43,42,40,0.05)',
+  focusShadow: '0 0 0 3px rgba(217,108,42,0.14)',
+};
 
 // ── Tooltip ────────────────────────────────────────────────────────────────
 function Tooltip({ text }) {
   const [visible, setVisible] = useState(false);
   return (
     <span
-      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', marginLeft: '5px' }}
+      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', marginLeft: '4px' }}
       onMouseEnter={() => setVisible(true)}
       onMouseLeave={() => setVisible(false)}
     >
       <span style={{
-        width: '15px', height: '15px', borderRadius: '50%',
-        background: '#d1d5db', color: '#4b5563',
-        fontSize: '10px', fontWeight: '700',
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        cursor: 'help', userSelect: 'none', flexShrink: 0,
-      }}>?</span>
+        color: C.textSub, cursor: 'help', opacity: 0.7,
+      }}>
+        <Information size={14} />
+      </span>
       {visible && (
         <div style={{
           position: 'absolute',
           bottom: 'calc(100% + 8px)',
           left: '50%',
           transform: 'translateX(-50%)',
-          background: '#1f2937', color: 'white',
+          background: '#2B2A28', color: 'white',
           padding: '8px 12px', borderRadius: '6px',
           fontSize: '12px', lineHeight: '1.5', width: '230px',
-          zIndex: 1000, boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+          zIndex: 1000, boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
           pointerEvents: 'none',
+          fontFamily: "'Inter', system-ui, sans-serif",
         }}>
           {text}
           <div style={{
@@ -38,7 +57,7 @@ function Tooltip({ text }) {
             width: 0, height: 0,
             borderLeft: '6px solid transparent',
             borderRight: '6px solid transparent',
-            borderTop: '6px solid #1f2937',
+            borderTop: '6px solid #2B2A28',
           }} />
         </div>
       )}
@@ -47,12 +66,15 @@ function Tooltip({ text }) {
 }
 
 // ── Collapsible section ────────────────────────────────────────────────────
-function Section({ title, defaultOpen = false, children }) {
+function Section({ title, icon, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div style={{
-      background: 'white', borderRadius: '8px',
-      marginBottom: '0.75rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+      background: C.cardBg,
+      borderRadius: '10px',
+      marginBottom: '0.75rem',
+      border: `1px solid ${C.border}`,
+      boxShadow: C.shadow,
     }}>
       <button
         onClick={() => setOpen(o => !o)}
@@ -62,12 +84,22 @@ function Section({ title, defaultOpen = false, children }) {
           cursor: 'pointer', textAlign: 'left',
         }}
       >
-        <span style={{ fontSize: '15px', fontWeight: '600', color: '#374151' }}>{title}</span>
         <span style={{
-          display: 'inline-block', fontSize: '12px', color: '#9ca3af',
+          display: 'flex', alignItems: 'center', gap: '8px',
+          fontSize: '14px', fontWeight: '600', color: C.text,
+          fontFamily: "'Inter', system-ui, sans-serif",
+        }}>
+          {icon && <span style={{ display: 'inline-flex', color: C.textSub }}>{icon}</span>}
+          {title}
+        </span>
+        <span style={{
+          display: 'inline-flex', color: C.textSub,
           transition: 'transform 0.2s ease',
           transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-        }}>▼</span>
+          flexShrink: 0,
+        }}>
+          <ChevronDown size={16} />
+        </span>
       </button>
       <div style={{
         maxHeight: open ? '2000px' : '0',
@@ -97,34 +129,65 @@ function FieldRow({ children }) {
 
 // ── Input primitives (module scope — stable identity across renders) ───────
 function NumberInput({ label, value, onChange, min = 0, step = '0.01', unit = '', tooltip = '' }) {
+  const [focused, setFocused] = useState(false);
   return (
     <div style={{ marginBottom: '0.875rem' }}>
-      <label style={{ display: 'flex', alignItems: 'center', marginBottom: '0.25rem', fontSize: '13px', color: '#555' }}>
+      <label style={{
+        display: 'flex', alignItems: 'center',
+        marginBottom: '0.375rem', fontSize: '13px', color: C.textSub,
+        fontWeight: '500',
+      }}>
         {label}
         {tooltip && <Tooltip text={tooltip} />}
       </label>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
         <input
           type="number" min={min} step={step} value={value}
           onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
-          style={{ flex: 1, padding: '0.45rem 0.5rem', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px' }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={{
+            flex: 1, padding: '10px 14px',
+            border: `1px solid ${focused ? C.accent : C.inputBorder}`,
+            borderRadius: '8px', fontSize: '14px',
+            fontFamily: "'Inter', system-ui, sans-serif",
+            color: C.text, background: 'white',
+            boxShadow: focused ? C.focusShadow : 'none',
+            transition: 'border-color 0.2s, box-shadow 0.2s',
+            outline: 'none',
+          }}
         />
-        {unit && <span style={{ fontSize: '13px', color: '#666', whiteSpace: 'nowrap' }}>{unit}</span>}
+        {unit && <span style={{ fontSize: '13px', color: C.textSub, whiteSpace: 'nowrap', minWidth: '28px' }}>{unit}</span>}
       </div>
     </div>
   );
 }
 
 function TextInput({ label, value, onChange }) {
+  const [focused, setFocused] = useState(false);
   return (
     <div style={{ marginBottom: '0.875rem' }}>
-      <label style={{ display: 'block', marginBottom: '0.25rem', fontSize: '13px', color: '#555' }}>
+      <label style={{
+        display: 'block', marginBottom: '0.375rem',
+        fontSize: '13px', color: C.textSub, fontWeight: '500',
+      }}>
         {label}
       </label>
       <input
         type="text" value={value}
         onChange={(e) => onChange(e.target.value)}
-        style={{ width: '100%', padding: '0.45rem 0.5rem', border: '1px solid #ddd', borderRadius: '4px', fontSize: '13px', boxSizing: 'border-box' }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={{
+          width: '100%', padding: '10px 14px',
+          border: `1px solid ${focused ? C.accent : C.inputBorder}`,
+          borderRadius: '8px', fontSize: '14px',
+          fontFamily: "'Inter', system-ui, sans-serif",
+          color: C.text, background: 'white',
+          boxShadow: focused ? C.focusShadow : 'none',
+          transition: 'border-color 0.2s, box-shadow 0.2s',
+          outline: 'none', boxSizing: 'border-box',
+        }}
       />
     </div>
   );
@@ -132,17 +195,25 @@ function TextInput({ label, value, onChange }) {
 
 function CheckboxInput({ label, checked, onChange }) {
   return (
-    <div style={{ marginBottom: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)}
-        style={{ width: '16px', height: '16px', cursor: 'pointer' }} />
-      <label style={{ fontSize: '13px', color: '#555', cursor: 'pointer' }}>{label}</label>
+    <div style={{ marginBottom: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+      <input
+        type="checkbox" checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: C.accent }}
+      />
+      <label style={{ fontSize: '13px', color: C.text, cursor: 'pointer', fontWeight: '500' }}>{label}</label>
     </div>
   );
 }
 
 // ── Info box ───────────────────────────────────────────────────────────────
 const infoBox = (text) => (
-  <div style={{ padding: '0.5rem 0.625rem', background: '#f5f5f5', borderRadius: '4px', fontSize: '12px', color: '#666', marginTop: '0.25rem' }}>
+  <div style={{
+    padding: '0.625rem 0.875rem',
+    background: C.accentLight, borderRadius: '6px',
+    fontSize: '12px', color: C.textSub,
+    marginTop: '0.375rem', lineHeight: 1.5,
+  }}>
     {text}
   </div>
 );
@@ -171,19 +242,15 @@ function InputForm({ onCalculate, onSave, savedPieces = [] }) {
     onCalculate(newData);
   };
 
-  const handleResetToDefaults = () => {
-    const saved = loadSettings();
-    const resetData = saved
-      ? { ...BASE_DEFAULTS, ...saved, pieceName: '', wetWeightKg: BASE_DEFAULTS.wetWeightKg, glazeCost: BASE_DEFAULTS.glazeCost, otherMaterials: 0, wheelHours: 0, trimmingHours: 0, glazingHours: 0 }
-      : { ...BASE_DEFAULTS };
-    setFormData(resetData);
-    onCalculate(resetData);
-  };
-
   const timeSuggestions = getTimeSuggestions(formData.pieceName, savedPieces);
 
   const applyTimeSuggestions = () => {
-    const newData = { ...formData, wheelHours: timeSuggestions.avgWheel, trimmingHours: timeSuggestions.avgTrimming, glazingHours: timeSuggestions.avgGlazing };
+    const newData = {
+      ...formData,
+      wheelHours: timeSuggestions.avgWheel,
+      trimmingHours: timeSuggestions.avgTrimming,
+      glazingHours: timeSuggestions.avgGlazing,
+    };
     setFormData(newData);
     onCalculate(newData);
   };
@@ -193,12 +260,12 @@ function InputForm({ onCalculate, onSave, savedPieces = [] }) {
   return (
     <div style={{ width: '100%' }}>
 
-      <Section title="🎨 Detalls de la peça" defaultOpen>
+      <Section title="Detalls de la peça" icon={<Dashboard size={16} />} defaultOpen>
         <TextInput label="Nom de la peça" value={f.pieceName} onChange={v => handleChange('pieceName', v)} />
         <NumberInput label="Pes de fang fresc" value={f.wetWeightKg} onChange={v => handleChange('wetWeightKg', v)} step="0.1" unit="kg" />
       </Section>
 
-      <Section title="🧱 Materials">
+      <Section title="Materials" icon={<Cube size={16} />}>
         <FieldRow>
           <NumberInput label="Preu del fang per kg" value={f.clayCostPerKg} onChange={v => handleChange('clayCostPerKg', v)} step="0.1" unit="€" />
           <NumberInput label="Factor de residus" value={f.wasteFactor} onChange={v => handleChange('wasteFactor', v)} min={0} step="1" unit="%" tooltip={T.wasteFactor} />
@@ -209,19 +276,32 @@ function InputForm({ onCalculate, onSave, savedPieces = [] }) {
         </FieldRow>
       </Section>
 
-      <Section title="⏱️ Treball i temps">
+      <Section title="Treball i temps" icon={<Time size={16} />}>
         {timeSuggestions && (
-          <div style={{ marginBottom: '0.875rem', padding: '0.75rem', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '6px', fontSize: '13px' }}>
-            <div style={{ fontWeight: '600', color: '#1d4ed8', marginBottom: '6px' }}>
-              💡 Basat en {timeSuggestions.count} peça{timeSuggestions.count !== 1 ? 'ces' : ''} "{f.pieceName}" guardada{timeSuggestions.count !== 1 ? 'des' : ''}:
+          <div style={{
+            marginBottom: '0.875rem', padding: '0.75rem',
+            background: C.accentLight, border: `1px solid ${C.border}`,
+            borderRadius: '8px', fontSize: '13px',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '600', color: C.text, marginBottom: '6px' }}>
+              <Information size={14} />
+              Basat en {timeSuggestions.count} peça{timeSuggestions.count !== 1 ? 'ces' : ''} "{f.pieceName}" guardada{timeSuggestions.count !== 1 ? 'des' : ''}:
             </div>
-            <div style={{ color: '#374151', display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '8px' }}>
-              <span>Torn: <strong>{timeSuggestions.avgWheel}h</strong></span>
-              <span>Refinat: <strong>{timeSuggestions.avgTrimming}h</strong></span>
-              <span>Esmaltat: <strong>{timeSuggestions.avgGlazing}h</strong></span>
-              <span>Total: <strong>{timeSuggestions.avgTotal}h</strong></span>
+            <div style={{ color: C.textSub, display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '8px' }}>
+              <span>Torn: <strong style={{ color: C.text }}>{timeSuggestions.avgWheel}h</strong></span>
+              <span>Refinat: <strong style={{ color: C.text }}>{timeSuggestions.avgTrimming}h</strong></span>
+              <span>Esmaltat: <strong style={{ color: C.text }}>{timeSuggestions.avgGlazing}h</strong></span>
+              <span>Total: <strong style={{ color: C.text }}>{timeSuggestions.avgTotal}h</strong></span>
             </div>
-            <button onClick={applyTimeSuggestions} style={{ background: '#1d4ed8', color: 'white', border: 'none', borderRadius: '4px', padding: '4px 12px', fontSize: '12px', cursor: 'pointer', fontWeight: '600' }}>
+            <button
+              onClick={applyTimeSuggestions}
+              style={{
+                background: C.accent, color: 'white', border: 'none',
+                borderRadius: '6px', padding: '5px 14px',
+                fontSize: '12px', cursor: 'pointer', fontWeight: '600',
+                fontFamily: "'Inter', system-ui, sans-serif",
+              }}
+            >
               Aplicar mitjanes
             </button>
           </div>
@@ -237,7 +317,7 @@ function InputForm({ onCalculate, onSave, savedPieces = [] }) {
         {infoBox(`Temps total de treball: ${(f.wheelHours + f.trimmingHours + f.glazingHours).toFixed(2)} h`)}
       </Section>
 
-      <Section title="🔥 Forn i energia">
+      <Section title="Forn i energia" icon={<Fire size={16} />}>
         <FieldRow>
           <NumberInput label="kWh del forn per cocció" value={f.kilnKwh} onChange={v => handleChange('kilnKwh', v)} step="0.5" unit="kWh" tooltip={T.kilnKwh} />
           <NumberInput label="Peces per cocció" value={f.piecesPerFiring} onChange={v => handleChange('piecesPerFiring', v)} min={1} step="1" unit="peces" />
@@ -246,11 +326,17 @@ function InputForm({ onCalculate, onSave, savedPieces = [] }) {
         {infoBox(`Cost del forn per peça: €${((f.kilnKwh * f.electricityRate) / f.piecesPerFiring).toFixed(2)}`)}
       </Section>
 
-      <Section title="📦 Embalatge">
-        <div style={{ marginBottom: '0.875rem', padding: '0.75rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', fontSize: '12px', color: '#92400e', lineHeight: '1.5' }}>
-          💡 Personalitza l'embalatge segons el canal de venda. Per fires: embalatge lleuger (paper, bossa). Per enviaments: protecció extra (capsa resistent, plàstic de bombolles).
+      <Section title="Embalatge" icon={<Package size={16} />}>
+        <div style={{
+          display: 'flex', alignItems: 'flex-start', gap: '8px',
+          marginBottom: '0.875rem', padding: '0.75rem',
+          background: C.accentLight, border: `1px solid ${C.border}`,
+          borderRadius: '8px', fontSize: '12px', color: C.textSub, lineHeight: '1.6',
+        }}>
+          <span style={{ display: 'inline-flex', flexShrink: 0, marginTop: '1px' }}><Information size={14} /></span>
+          Personalitza l'embalatge segons el canal de venda. Per fires: embalatge lleuger (paper, bossa). Per enviaments: protecció extra (capsa resistent, plàstic de bombolles).
         </div>
-        <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0 0 0.625rem', fontStyle: 'italic' }}>
+        <p style={{ fontSize: '12px', color: C.textSub, margin: '0 0 0.625rem', fontStyle: 'italic' }}>
           Omple només els materials que utilitzes
         </p>
         <FieldRow>
@@ -265,7 +351,7 @@ function InputForm({ onCalculate, onSave, savedPieces = [] }) {
         {infoBox(`Total embalatge: €${(f.tissue + f.bubbleWrap + (f.bag ?? 0.15) + f.box + f.stickers).toFixed(2)}`)}
       </Section>
 
-      <Section title="💼 Despeses generals">
+      <Section title="Despeses generals" icon={<Analytics size={16} />}>
         <CheckboxInput label="Incloure despeses generals?" checked={f.includeOverhead} onChange={v => handleChange('includeOverhead', v)} />
         {f.includeOverhead && (
           <>
@@ -283,14 +369,12 @@ function InputForm({ onCalculate, onSave, savedPieces = [] }) {
         )}
       </Section>
 
-      <Section title="💰 Estratègia de benefici">
+      <Section title="Estratègia de benefici" icon={<ChartLine size={16} />}>
         <NumberInput label="Marge de benefici objectiu" value={f.targetMargin} onChange={v => handleChange('targetMargin', v)} min={0} step="5" unit="%" tooltip={T.targetMargin} />
-        <div style={{ padding: '0.5rem 0.625rem', background: '#e8f5e9', borderRadius: '4px', fontSize: '12px', color: '#2e7d32' }}>
-          💡 40% = preu just d'artesà · 60-80% = competitiu · 150%+ = luxe/premium
-        </div>
+        {infoBox('100% = fira artesana (recomanat) · 150% = botiga · 50% = majorista')}
       </Section>
 
-      <Section title="🧾 Impostos i venda">
+      <Section title="Impostos i venda" icon={<Receipt size={16} />}>
         <NumberInput label="IVA / Impostos" value={f.vatRate} onChange={v => handleChange('vatRate', v)} min={0} step="1" unit="%" tooltip={T.vatRate} />
         {infoBox(`Preu amb IVA = preu base × ${(1 + f.vatRate / 100).toFixed(2)}`)}
       </Section>
@@ -302,20 +386,26 @@ function InputForm({ onCalculate, onSave, savedPieces = [] }) {
           width: '100%',
           marginTop: '0.5rem',
           padding: '0.875rem',
-          background: f.pieceName?.trim() ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : '#e5e7eb',
-          color: f.pieceName?.trim() ? 'white' : '#9ca3af',
+          background: f.pieceName?.trim() ? C.accent : C.border,
+          color: f.pieceName?.trim() ? 'white' : C.textSub,
           border: 'none',
           borderRadius: '8px',
           fontSize: '15px',
           fontWeight: '600',
           cursor: f.pieceName?.trim() ? 'pointer' : 'not-allowed',
-          transition: 'opacity 0.15s',
+          transition: 'background 0.2s',
+          fontFamily: "'Inter', system-ui, sans-serif",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
         }}
       >
-        💾 Guardar peça
+        <Save size={18} />
+        Guardar peça
       </button>
       {!f.pieceName?.trim() && (
-        <p style={{ textAlign: 'center', fontSize: '12px', color: '#9ca3af', margin: '0.5rem 0 0' }}>
+        <p style={{ textAlign: 'center', fontSize: '12px', color: C.textSub, margin: '0.5rem 0 0' }}>
           Afegeix un nom a la peça per poder guardar-la
         </p>
       )}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Save, Renew, Settings, Printer } from '@carbon/icons-react';
 import InputForm from './components/InputForm';
 import CostBreakdown from './components/CostBreakdown';
 import PriceRecommendations from './components/PriceRecommendations';
@@ -11,7 +12,6 @@ import { useWindowWidth } from './hooks/useWindowWidth';
 import { getInitialFormData } from './utils/formDefaults';
 import { printPriceSheet } from './utils/printSheet';
 
-// Icon button with tooltip on hover
 function IconButton({ icon, label, onClick, disabled = false }) {
   const [hovered, setHovered] = useState(false);
   return (
@@ -22,20 +22,20 @@ function IconButton({ icon, label, onClick, disabled = false }) {
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         style={{
-          background: 'rgba(255,255,255,0.15)',
-          border: '1px solid rgba(255,255,255,0.3)',
+          background: hovered && !disabled ? '#FCEADB' : 'white',
+          border: '1px solid #EBE7DD',
           borderRadius: '8px',
-          color: 'white',
-          fontSize: '18px',
+          color: disabled ? '#C5BFB8' : '#2B2A28',
+          fontSize: '17px',
           width: '40px',
           height: '40px',
           cursor: disabled ? 'not-allowed' : 'pointer',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          opacity: disabled ? 0.4 : 1,
-          transition: 'background 0.15s',
-          ...(hovered && !disabled ? { background: 'rgba(255,255,255,0.28)' } : {}),
+          transition: 'background 0.2s, border-color 0.2s',
+          boxShadow: '0 1px 2px rgba(43,42,40,0.06)',
+          flexShrink: 0,
         }}
         aria-label={label}
       >
@@ -47,7 +47,7 @@ function IconButton({ icon, label, onClick, disabled = false }) {
           top: 'calc(100% + 8px)',
           left: '50%',
           transform: 'translateX(-50%)',
-          background: '#1f2937',
+          background: '#2B2A28',
           color: 'white',
           padding: '5px 10px',
           borderRadius: '6px',
@@ -55,7 +55,8 @@ function IconButton({ icon, label, onClick, disabled = false }) {
           whiteSpace: 'nowrap',
           zIndex: 1000,
           pointerEvents: 'none',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+          fontFamily: "'Inter', system-ui, sans-serif",
         }}>
           {label}
           <div style={{
@@ -66,7 +67,7 @@ function IconButton({ icon, label, onClick, disabled = false }) {
             width: 0, height: 0,
             borderLeft: '5px solid transparent',
             borderRight: '5px solid transparent',
-            borderBottom: '5px solid #1f2937',
+            borderBottom: '5px solid #2B2A28',
           }} />
         </div>
       )}
@@ -95,9 +96,7 @@ function App() {
     setSavedPieces(updated);
   };
 
-  const handleReset = () => {
-    setFormKey(k => k + 1);
-  };
+  const handleReset = () => setFormKey(k => k + 1);
 
   const handleSaveDefaults = () => {
     if (currentFormData) saveSettings(currentFormData);
@@ -119,65 +118,45 @@ function App() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: isMobile ? '1.25rem' : '1.75rem',
+          marginBottom: isMobile ? '1.5rem' : '2rem',
           flexWrap: 'wrap',
           gap: '0.75rem',
         }}>
-          <div style={{ color: 'white' }}>
+          <div>
             <h1 style={{
-              fontSize: isMobile ? '1.4rem' : '1.75rem',
-              fontWeight: '700',
+              fontFamily: 'Lora, Georgia, serif',
+              fontSize: isMobile ? '1.5rem' : '2rem',
+              fontWeight: '400',
+              color: '#2B2A28',
+              lineHeight: 1.3,
+              letterSpacing: '-0.5px',
               margin: 0,
-              lineHeight: 1.2,
             }}>
-              🎨 Calculadora de preus per a ceràmica
+              Calculadora de preus per a ceràmica
             </h1>
             <p style={{
-              fontSize: isMobile ? '0.85rem' : '0.95rem',
-              opacity: 0.85,
+              fontSize: '0.9rem',
+              color: '#6B6763',
               margin: '0.25rem 0 0',
             }}>
               Calcula els costos exactes per a ceràmica artesanal
             </p>
           </div>
 
-          {/* Action buttons */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <IconButton
-              icon="💾"
-              label="Guardar peça"
-              onClick={handleSave}
-              disabled={!canSave}
-            />
-            <IconButton
-              icon="🔄"
-              label="Peça nova"
-              onClick={handleReset}
-            />
-            <IconButton
-              icon="⚙️"
-              label="Guardar com a valors per defecte"
-              onClick={handleSaveDefaults}
-            />
-            <div style={{
-              width: '1px',
-              height: '28px',
-              background: 'rgba(255,255,255,0.3)',
-              margin: '0 0.25rem',
-            }} />
-            <IconButton
-              icon="🖨️"
-              label="Imprimir full de preus"
-              onClick={() => printPriceSheet(currentFormData?.pieceName, calculationResult)}
-            />
+            <IconButton icon={<Save size={18} />} label="Guardar peça" onClick={handleSave} disabled={!canSave} />
+            <IconButton icon={<Renew size={18} />} label="Peça nova" onClick={handleReset} />
+            <IconButton icon={<Settings size={18} />} label="Guardar com a valors per defecte" onClick={handleSaveDefaults} />
+            <div style={{ width: '1px', height: '24px', background: '#EBE7DD', margin: '0 0.125rem' }} />
+            <IconButton icon={<Printer size={18} />} label="Imprimir full de preus" onClick={() => printPriceSheet(currentFormData?.pieceName, calculationResult)} />
           </div>
         </div>
 
-        {/* Main content — 55/45 on desktop */}
+        {/* Main content */}
         <div style={{
           display: 'grid',
           gridTemplateColumns: isMobile ? '1fr' : '55fr 45fr',
-          gap: isMobile ? '1rem' : '2rem',
+          gap: isMobile ? '1rem' : '1.75rem',
           alignItems: 'start',
         }}>
           <InputForm
@@ -187,14 +166,13 @@ function App() {
             savedPieces={savedPieces}
           />
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <CostBreakdown result={calculationResult} />
             <PriceRecommendations result={calculationResult} />
             <ShippingSelector result={calculationResult} />
           </div>
         </div>
 
-        {/* Saved pieces */}
         <SavedPieces pieces={savedPieces} onDelete={handleDelete} />
       </div>
     </div>
